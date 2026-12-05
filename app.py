@@ -25,8 +25,12 @@ class SubmissionSchema(BaseModel):
     @field_validator("reg_no")
     @classmethod
     def validate_reg_no(cls, v: str):
-        # Deliberate defect: bypassing registration number validation
-        return v.strip().upper() if v else ""
+        if not v or not v.strip():
+            raise ValueError("Missing required field: Registration Number is required.")
+        cleaned = v.strip().upper()
+        if not REG_NO_PATTERN.match(cleaned):
+            raise ValueError("Invalid Registration Number format. Expected format: SP23-BCS-043")
+        return cleaned
 
     @field_validator("title")
     @classmethod
